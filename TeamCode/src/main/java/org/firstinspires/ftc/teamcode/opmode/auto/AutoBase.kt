@@ -11,18 +11,14 @@ import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.pedro.Constants
-import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver
 import org.firstinspires.ftc.teamcode.subsystem.Alliance
 import org.firstinspires.ftc.teamcode.subsystem.Event
 import org.firstinspires.ftc.teamcode.subsystem.EventLoop
 import org.firstinspires.ftc.teamcode.subsystem.Hive
-import org.firstinspires.ftc.teamcode.subsystem.LEDs
 import org.firstinspires.ftc.teamcode.subsystem.Poses
 import org.firstinspires.ftc.teamcode.subsystem.shooter.Outtake
 import org.firstinspires.ftc.teamcode.subsystem.shooter.turret.PTurret
-import org.firstinspires.ftc.teamcode.subsystem.transfer.Deflowerer
 import org.firstinspires.ftc.teamcode.subsystem.transfer.Gate
-import org.firstinspires.ftc.teamcode.subsystem.transfer.Intake
 import org.firstinspires.ftc.teamcode.subsystem.transfer.Transfer
 
 abstract class AutoBase : OpMode() {
@@ -64,12 +60,6 @@ abstract class AutoBase : OpMode() {
             hardwareMap["gate"] as Servo,
         )
     }
-    val leds: LEDs by lazy {
-        LEDs(
-            hardwareMap["ledLeft"] as GoBildaPrismDriver,
-            hardwareMap["ledRight"] as GoBildaPrismDriver,
-        )
-    }
     val elapsedTime: ElapsedTime = ElapsedTime()
     val eventLoop: EventLoop = EventLoop()
     var latestMillis: Double = 0.0
@@ -83,7 +73,6 @@ abstract class AutoBase : OpMode() {
         follower.holdEnd
         eventLoop.addEvents(eventList)
         Alliance.alliance = alliance
-        leds.matchAlliance()
     }
     override fun start() {
         elapsedTime.reset()

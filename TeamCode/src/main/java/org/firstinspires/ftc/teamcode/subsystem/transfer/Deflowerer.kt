@@ -7,8 +7,8 @@ class Deflowerer(
     val servo: Servo
 ) {
     enum class Mode(val position: Double) {
-        UP(0.01),
-        DOWN(0.155)
+        UP(0.0),
+        DOWN(0.152)
     }
 
     companion object {

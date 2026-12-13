@@ -12,10 +12,10 @@ class Intake(
         val MILLIS_BEFORE_UP = 250.0
     }
     object Positions {
-        val UP = 0.0
-        val DOWN = 0.56
-        val DESCORER = 0.485
-        val FURTHER_DOWN = 1.0
+        val UP = 0.7
+        val DOWN = 0.2
+        val DESCORER = 0.17
+        val FURTHER_DOWN = 0.1
     }
     enum class Mode {
         UP,

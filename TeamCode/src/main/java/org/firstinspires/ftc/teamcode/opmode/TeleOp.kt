@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.opmode
 
 import com.bylazar.battery.PanelsBattery
 import com.bylazar.configurables.annotations.Configurable
-import com.bylazar.gamepad.PanelsGamepad
 import com.bylazar.telemetry.PanelsTelemetry
 import com.pedropathing.algorithm.Foresight
 import com.pedropathing.follower.Follower
@@ -20,10 +19,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients
 import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.pedro.Constants
-import org.firstinspires.ftc.teamcode.prism.GoBildaPrismDriver
 import org.firstinspires.ftc.teamcode.subsystem.Alliance
 import org.firstinspires.ftc.teamcode.subsystem.Hive
-import org.firstinspires.ftc.teamcode.subsystem.LEDs
 import org.firstinspires.ftc.teamcode.subsystem.Poses
 import org.firstinspires.ftc.teamcode.subsystem.shooter.Outtake
 import org.firstinspires.ftc.teamcode.subsystem.shooter.turret.PTurret
@@ -85,24 +82,18 @@ class TeleOp : OpMode() {
             hardwareMap["gate"] as Servo,
         )
     }
-    val leds: LEDs by lazy {
-        LEDs(
-            hardwareMap["ledLeft"] as GoBildaPrismDriver,
-            hardwareMap["ledRight"] as GoBildaPrismDriver,
-        )
-    }
     var latestMilli: Double = 0.0
     var targetAngle = 0.0
     var perspective: Perspective = Perspective.RED
 
     override fun init() {
-        leds.matchAlliance()
         follower
         outtake
         turret
         transfer
         gate
-        intake.up()
+        deflowerer
+        intake
     }
 
     override fun init_loop() {
@@ -119,22 +110,24 @@ class TeleOp : OpMode() {
     override fun start() {
         elapsedTime.reset()
         latestMilli = 0.0
-        //deflowerer.up()
+        deflowerer.up()
+        intake.up()
     }
 
     override fun loop() {
         outtake.motorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,outtakePidf)
         outtake.motorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,outtakePidf)
-        setDrivePowers()
+        setLocalDrivePowers()
         tickSubsystems()
         manualOuttake()
         controlTransfer()
-        //controlIntake()
-        //controlDeflowerer()
+        controlIntake()
+        controlDeflowerer()
         controlGate()
         targetTurret()
         addTelemetry()
         controlResetPosition()
+        intake.servo.position = 0.7
         latestMilli = elapsedTime.milliseconds()
     }
     enum class Perspective {
@@ -143,7 +136,7 @@ class TeleOp : OpMode() {
         BLUE,
         OPPOSITE
     }
-    fun setDrivePowers() {
+    fun setAbsoluteDrivePowers() {
         val forward = when (perspective) {
             Perspective.RED -> -gamepad1.left_stick_y
             Perspective.AUDIENCE -> gamepad1.left_stick_x
@@ -151,10 +144,10 @@ class TeleOp : OpMode() {
             Perspective.OPPOSITE -> -gamepad1.left_stick_x
         }.toDouble()
         val lateral = when (perspective) {
-            Perspective.RED -> -gamepad1.left_stick_x
-            Perspective.AUDIENCE -> -gamepad1.left_stick_y
-            Perspective.BLUE -> gamepad1.left_stick_x
-            Perspective.OPPOSITE -> gamepad1.left_stick_y
+            Perspective.RED -> gamepad1.left_stick_x
+            Perspective.AUDIENCE -> gamepad1.left_stick_y
+            Perspective.BLUE -> -gamepad1.left_stick_x
+            Perspective.OPPOSITE -> -gamepad1.left_stick_y
         }.toDouble()
         follower.manual(
             ManualDrive.fieldCentric(
@@ -165,12 +158,19 @@ class TeleOp : OpMode() {
             )
         )
     }
+    fun setLocalDrivePowers() {
+        follower.manual(
+            -gamepad1.left_stick_y.toDouble(),
+            (gamepad1.right_trigger - gamepad1.left_trigger).toDouble(),
+            -gamepad1.left_stick_x.toDouble()
+        )
+    }
     fun tickSubsystems() {
         follower.update()
         Poses.currentPose = follower.pose()
 
-        //deflowerer.tick(elapsedTime.milliseconds())
-        //intake.tick(elapsedTime.milliseconds() - latestMilli, elapsedTime.milliseconds())
+        deflowerer.tick(elapsedTime.milliseconds())
+        intake.tick(elapsedTime.milliseconds() - latestMilli, elapsedTime.milliseconds())
     }
     fun manualOuttake() {
         outtake.velocity += when {
@@ -196,10 +196,10 @@ class TeleOp : OpMode() {
         }
     }
     fun controlDeflowerer() {
-        /*if (gamepad1.leftBumperWasPressed()) deflowerer.mode = when (deflowerer.mode) {
+        if (gamepad1.leftBumperWasPressed()) deflowerer.mode = when (deflowerer.mode) {
             Deflowerer.Mode.UP -> Deflowerer.Mode.DOWN.also { intake.mode = Intake.Mode.DESCORER }
             Deflowerer.Mode.DOWN -> Deflowerer.Mode.UP.also { intake.mode = Intake.Mode.DOWN }
-        }*/
+        }
     }
     fun controlGate() {
         if (gamepad2.right_trigger_pressed) gate.open()
@@ -263,8 +263,8 @@ class TeleOp : OpMode() {
             addData("Turret Angle", turret.angle)
             addData("Turret Target", targetAngle)
             addData("Gate Mode", gate.mode.name)
-            //addData("Deflowerer Mode", deflowerer.mode.name)
-            //addData("Intake Mode", intake.mode.name)
+            addData("Deflowerer Mode", deflowerer.mode.name)
+            addData("Intake Mode", intake.mode.name)
             addData("Transfer Mode", transfer.mode.name)
             addData("X", "${follower.pose().x()} Inches")
             addData("Y", "${follower.pose().y()} Inches")
