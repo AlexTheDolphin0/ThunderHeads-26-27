@@ -127,7 +127,6 @@ class TeleOp : OpMode() {
         targetTurret()
         addTelemetry()
         controlResetPosition()
-        intake.servo.position = 0.7
         latestMilli = elapsedTime.milliseconds()
     }
     enum class Perspective {
@@ -174,12 +173,14 @@ class TeleOp : OpMode() {
     }
     fun manualOuttake() {
         outtake.velocity += when {
-            gamepad2.dpad_up -> 1.0
-            gamepad2.dpad_down -> -1.0
+            gamepad2.dpad_up -> 2.0
+            gamepad2.dpad_down -> -2.0
             gamepad2.dpad_left -> -10.0
             gamepad2.dpad_right -> 10.0
             else -> 0.0
         }
+        if (outtake.velocity < 0.0) outtake.velocity = 0.0
+        if (gamepad2.rightStickButtonWasPressed()) outtake.velocity = 0.0
     }
     fun controlTransfer() {
         transfer.mode = when {
@@ -191,7 +192,8 @@ class TeleOp : OpMode() {
     fun controlIntake() {
         if (gamepad1.xWasPressed()) intake.mode = when (intake.mode) {
             Intake.Mode.UP -> Intake.Mode.DOWN
-            Intake.Mode.DOWN -> Intake.Mode.UP
+            Intake.Mode.DOWN -> Intake.Mode.FURTHER_DOWN
+            Intake.Mode.FURTHER_DOWN -> Intake.Mode.UP
             Intake.Mode.DESCORER -> Intake.Mode.DESCORER
         }
     }
@@ -223,7 +225,7 @@ class TeleOp : OpMode() {
                 outtake.regression(distanceToTarget.magnitude())
             }
         } else {
-            targetAngle -= gamepad2.right_stick_x
+            targetAngle -= gamepad2.right_stick_x * 10.0
             manualOuttake()
         }
         turret.angle = targetAngle - Math.toDegrees(follower.pose().heading())

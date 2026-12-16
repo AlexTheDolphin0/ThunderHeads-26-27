@@ -8,8 +8,8 @@ class Gate(
     val servo: Servo
 ) {
     enum class Mode(val servoPosition: Double) {
-        OPEN(0.32),
-        CLOSED(0.20);
+        OPEN(0.14),
+        CLOSED(0.0);
         operator fun not() = when (this) {
             OPEN -> CLOSED
             CLOSED -> OPEN

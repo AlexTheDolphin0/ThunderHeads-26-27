@@ -7,38 +7,27 @@ class Intake(
     val servo: Servo
 ) {
     companion object {
-        val WIGGLE_DISTANCE: Double = -0.05
+        val WIGGLE_DISTANCE: Double = 0.01
         val WIGGLE_PERIOD_MS: Double = 200.0
         val MILLIS_BEFORE_UP = 250.0
     }
-    object Positions {
-        val UP = 0.7
-        val DOWN = 0.2
-        val DESCORER = 0.17
-        val FURTHER_DOWN = 0.1
-    }
-    enum class Mode {
-        UP,
-        DOWN,
-        DESCORER
+    enum class Mode(val position: Double) {
+        UP(0.6),
+        DOWN(0.16),
+        FURTHER_DOWN(0.1),
+        DESCORER(0.19),
     }
     var mode: Mode = Mode.UP
         set(mode) {
             field = mode
             millisSinceModeChange = 0.0
-            servo.position = when (mode) {
-                Mode.UP -> Positions.FURTHER_DOWN
-                Mode.DOWN -> Positions.DOWN
-                Mode.DESCORER -> Positions.DESCORER
-            }
+            servo.position = mode.position
         }
     var millisSinceModeChange: Double = 0.0
     fun tick(deltaTimeMillis: Double, milliseconds: Double) {
         millisSinceModeChange += deltaTimeMillis
-        if (mode == Mode.UP && millisSinceModeChange > MILLIS_BEFORE_UP)
-            servo.position = Positions.UP
         if (mode == Mode.DESCORER) {
-            servo.wiggle(Positions.DESCORER, milliseconds)
+            servo.wiggle(mode.position, milliseconds)
         }
     }
 

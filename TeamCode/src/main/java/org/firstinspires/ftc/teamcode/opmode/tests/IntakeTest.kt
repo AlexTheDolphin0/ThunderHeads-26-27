@@ -29,7 +29,8 @@ class IntakeTest : OpMode() {
     override fun loop() {
         if (gamepad1.xWasPressed()) intake.mode = when (intake.mode) {
             Intake.Mode.UP -> Intake.Mode.DOWN
-            Intake.Mode.DOWN -> Intake.Mode.UP
+            Intake.Mode.DOWN -> Intake.Mode.FURTHER_DOWN
+            Intake.Mode.FURTHER_DOWN -> Intake.Mode.UP
             Intake.Mode.DESCORER -> Intake.Mode.DESCORER
         }
         if (gamepad1.leftBumperWasPressed()) deflowerer.mode = when (deflowerer.mode) {
