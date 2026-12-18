@@ -29,8 +29,8 @@ class Outtake(
     init {
         motorLeft.mode = DcMotor.RunMode.RUN_USING_ENCODER
         motorRight.mode = DcMotor.RunMode.RUN_USING_ENCODER
-        motorLeft.direction = DcMotorSimple.Direction.FORWARD
-        motorRight.direction = DcMotorSimple.Direction.REVERSE
+        motorLeft.direction = DcMotorSimple.Direction.REVERSE
+        motorRight.direction = DcMotorSimple.Direction.FORWARD
         motorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PidfCoefficients.LEFT)
         motorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PidfCoefficients.RIGHT)
         off()

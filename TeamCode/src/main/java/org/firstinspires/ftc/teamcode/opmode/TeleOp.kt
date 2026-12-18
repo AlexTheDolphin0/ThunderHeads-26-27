@@ -173,10 +173,10 @@ class TeleOp : OpMode() {
     }
     fun manualOuttake() {
         outtake.velocity += when {
-            gamepad2.dpad_up -> 2.0
-            gamepad2.dpad_down -> -2.0
-            gamepad2.dpad_left -> -10.0
-            gamepad2.dpad_right -> 10.0
+            gamepad2.dpadUpWasPressed() -> 10.0
+            gamepad2.dpadDownWasPressed() -> -10.0
+            gamepad2.dpadLeftWasPressed() -> -100.0
+            gamepad2.dpadRightWasPressed() -> 100.0
             else -> 0.0
         }
         if (outtake.velocity < 0.0) outtake.velocity = 0.0
